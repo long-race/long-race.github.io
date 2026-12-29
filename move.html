@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><title>Довгий рейс</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<style>html{height:100%}body{margin:0;min-height:100%;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;box-sizing:border-box;background:#0f2d33;color:#f7f0e2;font:18px/1.5 system-ui,sans-serif;text-align:center}h1{margin:0;font-size:30px}p{margin:0;max-width:34em}button{font:600 18px system-ui,sans-serif;padding:13px 22px;border:0;border-radius:10px;background:#f2542d;color:#fff;cursor:pointer;width:min(100%,22em)}button+button{background:#24474e}button:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}</style></head><body>
+<script>
+// takes in a career from the address where the game used to be. The data comes after # and stays in this browser.
+(async()=>{const FROM='664969a7e32c56d621545fc826128873d75387f7a63fcafb4768b8fb140467ab',S='dovhyi-reis-2',M='reis-moved',q=new URLSearchParams(location.search),k=new URLSearchParams(),r=q.get('r')||'',l=q.get('lang')||'';if(/^\d{8}$/.test(r))k.set('r',r);if(/^(uk|en|ru)$/.test(l))k.set('lang',l);
+const go=()=>location.replace('./'+(k.toString()?'?'+k:''));
+try{const h=location.hash.slice(1);if(!h||h.length>3e6)return go();
+ const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+ // no markup in any text of the career
+ const clean=v=>typeof v==='string'?v.replace(/[<>]/g,' '):Array.isArray(v)?v.map(clean):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([a,b])=>[clean(a),clean(b)])):v;
+ const js=n=>{try{const v=clean(JSON.parse(o[n]));return v&&typeof v==='object'?v:null}catch(_){return null}},s=js(S);
+ if(!s||s.v!==2||!Array.isArray(s.trucks)||!Number.isFinite(s.money))return go();
+ const id=String(+s.ts||1);if(localStorage.getItem(M)===id)return go();
+ let from='';try{from=new URL(document.referrer).origin}catch(_){}
+ const local=/^(localhost|127\.0\.0\.1)$/,sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+ const known=!!from&&(await sha(from)===FROM||local.test(location.hostname)&&local.test(new URL(from).hostname));
+ if(from&&!known)return go();
+ let here=null;try{here=JSON.parse(localStorage.getItem(S)||'null')}catch(_){}
+ const take=()=>{const put=(n,v)=>{if(v)localStorage.setItem(n,v)};put(S,JSON.stringify(s));for(const n of[S+'-set','dovhyi-reis-radio']){const v=js(n);if(v)put(n,JSON.stringify(v))}
+  if(/^(uk|en|ru)$/.test(o['dovhyi-reis-lang']))put('dovhyi-reis-lang',o['dovhyi-reis-lang']);if(typeof o['dovhyi-reis-st']==='string')put('dovhyi-reis-st',clean(o['dovhyi-reis-st']).slice(0,500));
+  if(/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]{1,42000}$/.test(o['reis-logo']))put('reis-logo',o['reis-logo']);localStorage.setItem(M,id);go()};
+ if(known&&!here)return take();
+ // two careers, or the browser hides where the player came from: the player decides
+ const L=k.get('lang')||localStorage.getItem('dovhyi-reis-lang')||o['dovhyi-reis-lang']||'uk',i={uk:0,en:1,ru:2}[L]||0,m=v=>Math.round(+v||0).toLocaleString(['uk-UA','en-GB','ru-RU'][i])+[' кр',' kr',' кр'][i];
+ document.documentElement.lang=['uk','en','ru'][i];document.title=['Довгий рейс','Long Haul','Дальний рейс'][i];
+ const T=here?[['Яку карʼєру залишити?','Ти вже грав і на старій адресі, і на новій. Залишиться лише одна.','Зі старої адреси','З нової адреси'],['Which career do you want to keep?','You have played at both the old address and the new one. Only one career can stay.','From the old address','From the new address'],['Какую карьеру оставить?','Ты уже играл и на старом адресе, и на новом. Останется только одна.','Со старого адреса','С нового адреса']][i]:[['Перенести карʼєру?','Гра переїхала на нову адресу й може взяти твою карʼєру з собою.','Перенести','Почати без неї'],['Bring your career along?','The game has moved to a new address and can take your career with it.','Bring it','Start without it'],['Перенести карьеру?','Игра переехала на новый адрес и может взять твою карьеру с собой.','Перенести','Начать без неё']][i];
+ const add=(t,x,f)=>{const e=document.createElement(t);e.textContent=x;if(f)e.onclick=f;document.body.append(e);return e};
+ add('h1',T[0]);add('p',T[1]);const b=add('button',T[2]+' · '+m(s.money),()=>{try{take()}catch(_){go()}});add('button',T[3]+(here?' · '+m(here.money):''),()=>{localStorage.setItem(M,id);go()});b.focus();
+}catch(_){go()}})();
+</script></body></html>
