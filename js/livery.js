@@ -50,7 +50,7 @@ uni(l){const u={uS:{value:Array.from({length:8},()=>new THREE.Vector4())},uSn:{v
 set(u,l){const n=Math.min(8,l?l.length:0);for(let i=0;i<n;i++)u.uS.value[i].set(...l[i]);u.uSn.value=n},
 // remember a hit; close ones grow together
 add(l,x,y,z,r){for(const h of l)if(Math.hypot(h[0]-x,h[1]-y,h[2]-z)<h[3]*.7){h[3]=+Math.min(1.25,h[3]+r*.3).toFixed(2);return}l.push([x,y,z,r].map(v=>+v.toFixed(2)));if(l.length>8){let k=0;l.forEach((h,i)=>{if(h[3]<l[k][3])k=i});l.splice(k,1)}},
-patch(m,u,skin){if(skin)u={...u,uPt:{value:skin}};m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader='varying vec3 vLP;uniform vec4 uS[8];uniform int uSn;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+patch(m,u,skin){m.userData.wear={u,skin};if(skin)u={...u,uPt:{value:skin}};m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader='varying vec3 vLP;uniform vec4 uS[8];uniform int uSn;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
  vLP=position;for(int i=0;i<8;i++){if(i>=uSn)break;float q=1.-length(position-uS[i].xyz)/(uS[i].w*1.1);if(q>0.)transformed-=(abs(uS[i].x)>1.05?vec3(sign(uS[i].x),0.,0.):vec3(0.,0.,sign(uS[i].z)))*.085*smoothstep(0.,1.,q);}`);
  s.fragmentShader='varying vec3 vLP;uniform vec4 uS[8];uniform int uSn;'+(skin?'uniform sampler2D uPt;':'')+'float hS(float a){return fract(sin(a*127.1)*43758.5453);}\n'+s.fragmentShader.replace('#include <color_fragment>',(skin?SKING:'')+`#include <color_fragment>
  for(int i=0;i<8;i++){if(i>=uSn)break;vec3 d=vLP-uS[i].xyz;float q=1.-length(d*vec3(1.,1.25,1.))/uS[i].w;if(q<=0.)continue;

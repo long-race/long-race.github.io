@@ -1,12 +1,20 @@
 // Career rules: trucks, cargo, orders, money, skills. No rendering, testable in Node.
 'use strict';
 const TRUCKS=[
- {id:0,model:'truck1',name:$t('Чумак 360'),hp:360,tank:420,use:29,price:34000,gears:10,lvl:1,note:$t('Старий, чесний, витривалий. З нього починають усі.')},
- {id:1,model:'truck2',name:$t('Явір 440'),hp:440,tank:600,use:27,price:78000,gears:12,lvl:3,note:$t('Тиха кабіна й економний мотор для щоденних рейсів.')},
- {id:2,model:'truck3',name:$t('Кряж 530'),hp:530,tank:820,use:31,price:126000,gears:12,lvl:7,note:$t('Три осі та запас тяги для гір і важких вантажів.')},
- {id:3,model:'truck4',name:$t('Буревій 620'),hp:620,tank:1000,use:35,price:172000,gears:12,lvl:12,note:$t('Капотний гігант. Найбільший бак і найсильніший мотор.')},
- {id:4,model:'truck5',name:$t('Обрій E'),hp:590,tank:950,use:108,price:205000,gears:12,lvl:10,ev:1,note:$t('Електротягач. Миттєва тяга й дешевий заряд.')}];
+ {id:0,pt:0,model:'rg_maz',name:$t('Чумак 360'),hp:360,tank:420,use:29,price:34000,gears:10,lvl:1,note:$t('Старий, чесний, витривалий. З нього починають усі.')},
+ {id:1,pt:2,model:'rg_cf',name:$t('Явір 440'),hp:440,tank:600,use:27,price:78000,gears:12,lvl:3,note:$t('Тиха кабіна й економний мотор для щоденних рейсів.')},
+ {id:2,pt:3,model:'rg_kraz',name:$t('Кряж 530'),hp:530,tank:820,use:31,price:126000,gears:12,lvl:7,note:$t('Три осі та запас тяги для гір і важких вантажів.')},
+ {id:3,pt:12,model:'rg_y80',name:$t('Буревій 620'),hp:620,tank:1000,use:35,price:172000,gears:12,lvl:12,note:$t('Капотний гігант. Найбільший бак і найсильніший мотор.')},
+ {id:4,pt:1,model:'rg_tesla',name:$t('Обрій E'),hp:590,tank:950,use:108,price:205000,gears:12,lvl:10,ev:1,note:$t('Електротягач. Миттєва тяга й дешевий заряд.')},
+ {id:5,pt:4,model:'rg_y40',name:$t('Ветеран 46'),hp:290,tank:380,use:30,price:27000,gears:10,lvl:1,note:$t('Дідусь із круглими фарами. Повільний, зате всі махають услід.')},
+ {id:6,pt:7,model:'rg_f12',name:$t('Фіорд 385'),hp:385,tank:520,use:29,price:52000,gears:12,lvl:2,note:$t('Північна класика сімдесятих: проста, міцна, з червоним салоном.')},
+ {id:7,pt:0,model:'rg_prem',name:$t('Магістр 460'),hp:460,tank:680,use:27,price:92000,gears:12,lvl:4,note:$t('Світла й простора кабіна для далеких рейсів.')},
+ {id:8,pt:3,model:'rg_y60',name:$t('Койот 475'),hp:475,tank:760,use:34,price:98000,gears:12,lvl:5,note:$t('Капотний тягач із шістдесятих. Дві труби й чотири осі.')},
+ {id:9,pt:12,model:'rg_xf',name:$t('Гетьман 510'),hp:510,tank:850,use:30,price:118000,gears:12,lvl:6,note:$t('Висока кабіна й три осі. Спокійно тягне будь-який вантаж.')},
+ {id:10,pt:10,model:'rg_scan',name:$t('Арктур 580'),hp:580,tank:900,use:31,price:158000,gears:12,lvl:9,note:$t('Флагман: найвищий дах, потужний мотор і тихий хід.')}];
 const UPG={eng:{n:$t('Двигун'),d:$t('+7% потужності за рівень'),p:[5200,9800,16500]},tank:{n:$t('Бак'),d:$t('+18% місткості за рівень'),p:[2400,4300,7600]},brk:{n:$t('Гальма'),d:$t('Коротший гальмівний шлях'),p:[3100,5600,8900]},tyre:{n:$t('Шини'),d:$t('Краще зчеплення на мокрому'),p:[1900,3400,5900]},aero:{n:$t('Аеропакет'),d:$t('-5% витрати пального за рівень'),p:[2800,5100,8300]}};
+// authors of the player trucks: name of the work, address, author, author's page
+const CRED=[['DAF XF 95','daf-xf-95-1e61dfadf7114ad38076f1a6a871ccf1','Kabourek Roman','Krakatit'],['Truck DAF CF 75.310','truck-daf-cf-75310-2f2ced3e54f24b4f8bee695e3261bd30','Max','Max-5532'],['Carrier Truck Renault Premium DXI 440','carrier-truck-renault-premium-dxi-440-b63d1888fde442ffab2c6534abcee647','Max','Max-5532'],['Volvo F12 1977 Lowpoly','volvo-f12-1977-lowpoly-615c7ce65bb14435aa6f5322d8a64e75','kekis69','kekis69'],['Scania Truck+Interior','scania-truckinterior-61fb8e301ea34f92a0b7e8bfc38ed7b4','jsa201077','unityjsa7'],['Semi Truck 1940','semi-truck-1940-9ab5e954b37e40c5aaa6add8351b56b5','Brian Trepanier','CMBC'],['Semi Truck 1960','semi-truck-1960-2d7445a796bc471ebccc0cbb323ecd24','Brian Trepanier','CMBC'],['Semi Truck 1980','semi-truck-1980-5f6db10ac12645b8938a4b76942d9133','Brian Trepanier','CMBC'],['Maz 500','maz-500-b737cc71f2754f368b80ddd215f39b89','own.guest','own.guest'],['Kraz 250','kraz-250-8d91ff04467c423fb670de9057d254fc','Randonavt','Randonavt'],['Tesla Semi Concept','tesla-semi-concept-1d6cb8b98f7a4e349ef4e937ea501352','re1monsen','re1monsen']];
 const PAINTS=['#c8412d','#e9e4d8','#1f6f8b','#d9a514','#2d6b45','#20262b','#7b3f8c','#8fb7c9','#b34a78','#5a6b2f','#e07b2f','#6b7480','#1f3a78'];
 const TRAILERS={tr_curtain:$t('Тент'),tr_reefer:$t('Рефрижератор'),tr_tank:$t('Цистерна'),tr_cont:$t('Контейнер'),tr_logs:$t('Лісовоз'),tr_pipes:$t('Платформа'),tr_machine:$t('Трал'),tr_hopper:$t('Самоскид'),tr_boat:$t('Платформа з катером'),tr_trafo:$t('Важкий трал'),tr_vat:$t('Платформа з баком')};
 // special jobs: name, bonus as a part of the freight, what has to be kept for it
